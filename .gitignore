@@ -1,0 +1,7 @@
+node_modules/
+backend/bugtrack.db
+backend/bugtrack.db-journal
+.DS_Store
+dist/
+*.log
+
