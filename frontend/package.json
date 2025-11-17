@@ -1,5 +1,5 @@
 {
-  "name": "bugtrack-frontend",
+  "name": "bugtag-frontend",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "axios": "^1.6.2"
+    "axios": "^1.6.2",
+    "@react-oauth/google": "^0.12.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.1",

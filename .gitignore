@@ -1,7 +1,11 @@
 node_modules/
-backend/bugtrack.db
-backend/bugtrack.db-journal
+backend/bugtag.db
+backend/bugtag.db-journal
+backend/.env
+frontend/.env
 .DS_Store
 dist/
 *.log
+.env
+.env.local
 

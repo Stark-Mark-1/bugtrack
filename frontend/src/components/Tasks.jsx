@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { useTheme } from './ThemeProvider';
 
 const API_BASE = '/api';
 
 export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [filterScreen, setFilterScreen] = useState('');
@@ -86,38 +89,69 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
     return true;
   });
 
-  const statusColors = {
-    open: 'bg-blue-100 text-blue-800 border-blue-200',
-    in_progress: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-    resolved: 'bg-green-100 text-green-800 border-green-200',
-    closed: 'bg-gray-100 text-gray-800 border-gray-200'
+  const getStatusStyles = (status) => {
+    if (status === 'open') {
+      return isDark 
+        ? 'bg-red-900/30 text-red-400 border-red-500/50' 
+        : 'bg-red-100 text-red-800 border-red-300';
+    } else if (status === 'in_progress') {
+      return isDark
+        ? 'bg-yellow-900/30 text-yellow-400 border-yellow-500/50'
+        : 'bg-yellow-100 text-yellow-800 border-yellow-300';
+    } else if (status === 'resolved') {
+      return isDark
+        ? 'bg-green-900/30 text-green-400 border-green-500/50'
+        : 'bg-green-100 text-green-800 border-green-300';
+    } else {
+      return isDark
+        ? 'bg-gray-900/30 text-gray-400 border-gray-500/50'
+        : 'bg-gray-100 text-gray-800 border-gray-300';
+    }
   };
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-3xl font-bold text-gray-900">Tasks & Bugs</h2>
+        <h2 className={`text-3xl font-bold font-mono ${
+          isDark ? 'text-red-500' : 'text-red-600'
+        }`} style={isDark ? { textShadow: '0 0 10px rgba(220, 38, 38, 0.5)' } : {}}>
+          Tasks & Bugs
+        </h2>
         <button
           onClick={() => {
             setShowAddForm(!showAddForm);
             setEditingTask(null);
             setTaskForm({ title: '', description: '', status: 'open', screen_id: '', assigned_to: '' });
           }}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className={`px-4 py-2 rounded-lg font-mono border-2 transition-all ${
+            isDark
+              ? 'bg-red-600 text-white border-red-500 hover:bg-red-700 hover:shadow-[0_0_15px_rgba(220,38,38,0.5)]'
+              : 'bg-red-600 text-white border-red-700 hover:bg-red-700'
+          }`}
         >
-          {showAddForm ? 'Cancel' : '+ Add Task'}
+          {showAddForm || editingTask ? 'Cancel' : '+ Add Task'}
         </button>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-4">
+      <div className={`rounded-lg border-2 p-4 ${
+        isDark 
+          ? 'bg-black/50 border-red-500/50' 
+          : 'bg-white border-red-600/50'
+      }`}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Screen</label>
+            <label className={`block text-sm font-medium mb-1 font-mono ${
+              isDark ? 'text-red-400' : 'text-red-700'
+            }`}>Filter by Screen</label>
             <select
               value={filterScreen}
               onChange={(e) => setFilterScreen(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`w-full px-3 py-2 rounded-lg border-2 font-mono ${
+                isDark
+                  ? 'bg-black border-red-500/50 text-red-400 focus:border-red-500 focus:ring-red-500/50'
+                  : 'bg-white border-red-600/50 text-gray-900 focus:border-red-600 focus:ring-red-600/50'
+              } focus:ring-2 focus:outline-none`}
             >
               <option value="">All Screens</option>
               {screens.map(screen => (
@@ -126,11 +160,17 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Status</label>
+            <label className={`block text-sm font-medium mb-1 font-mono ${
+              isDark ? 'text-red-400' : 'text-red-700'
+            }`}>Filter by Status</label>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`w-full px-3 py-2 rounded-lg border-2 font-mono ${
+                isDark
+                  ? 'bg-black border-red-500/50 text-red-400 focus:border-red-500 focus:ring-red-500/50'
+                  : 'bg-white border-red-600/50 text-gray-900 focus:border-red-600 focus:ring-red-600/50'
+              } focus:ring-2 focus:outline-none`}
             >
               <option value="">All Statuses</option>
               <option value="open">Open</option>
@@ -144,39 +184,63 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
 
       {/* Add/Edit Form */}
       {(showAddForm || editingTask) && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-xl font-semibold mb-4">
+        <div className={`rounded-lg border-2 p-6 ${
+          isDark 
+            ? 'bg-black/50 border-red-500/50' 
+            : 'bg-white border-red-600/50'
+        }`}>
+          <h3 className={`text-xl font-semibold mb-4 font-mono ${
+            isDark ? 'text-red-400' : 'text-red-600'
+          }`}>
             {editingTask ? 'Edit Task' : 'Add New Task'}
           </h3>
           <form onSubmit={editingTask ? handleUpdateTask : handleAddTask} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+              <label className={`block text-sm font-medium mb-1 font-mono ${
+                isDark ? 'text-red-400' : 'text-red-700'
+              }`}>Title *</label>
               <input
                 type="text"
                 required
                 value={taskForm.title}
                 onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full px-3 py-2 rounded-lg border-2 font-mono ${
+                  isDark
+                    ? 'bg-black border-red-500/50 text-red-400 focus:border-red-500 focus:ring-red-500/50'
+                    : 'bg-white border-red-600/50 text-gray-900 focus:border-red-600 focus:ring-red-600/50'
+                } focus:ring-2 focus:outline-none`}
                 placeholder="Enter task title"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <label className={`block text-sm font-medium mb-1 font-mono ${
+                isDark ? 'text-red-400' : 'text-red-700'
+              }`}>Description</label>
               <textarea
                 value={taskForm.description}
                 onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full px-3 py-2 rounded-lg border-2 font-mono ${
+                  isDark
+                    ? 'bg-black border-red-500/50 text-red-400 focus:border-red-500 focus:ring-red-500/50'
+                    : 'bg-white border-red-600/50 text-gray-900 focus:border-red-600 focus:ring-red-600/50'
+                } focus:ring-2 focus:outline-none`}
                 rows="3"
                 placeholder="Enter task description"
               />
             </div>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <label className={`block text-sm font-medium mb-1 font-mono ${
+                  isDark ? 'text-red-400' : 'text-red-700'
+                }`}>Status</label>
                 <select
                   value={taskForm.status}
                   onChange={(e) => setTaskForm({ ...taskForm, status: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={`w-full px-3 py-2 rounded-lg border-2 font-mono ${
+                    isDark
+                      ? 'bg-black border-red-500/50 text-red-400 focus:border-red-500 focus:ring-red-500/50'
+                      : 'bg-white border-red-600/50 text-gray-900 focus:border-red-600 focus:ring-red-600/50'
+                  } focus:ring-2 focus:outline-none`}
                 >
                   <option value="open">Open</option>
                   <option value="in_progress">In Progress</option>
@@ -185,11 +249,17 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Screen</label>
+                <label className={`block text-sm font-medium mb-1 font-mono ${
+                  isDark ? 'text-red-400' : 'text-red-700'
+                }`}>Screen</label>
                 <select
                   value={taskForm.screen_id}
                   onChange={(e) => setTaskForm({ ...taskForm, screen_id: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={`w-full px-3 py-2 rounded-lg border-2 font-mono ${
+                    isDark
+                      ? 'bg-black border-red-500/50 text-red-400 focus:border-red-500 focus:ring-red-500/50'
+                      : 'bg-white border-red-600/50 text-gray-900 focus:border-red-600 focus:ring-red-600/50'
+                  } focus:ring-2 focus:outline-none`}
                 >
                   <option value="">Select a screen</option>
                   {screens.map(screen => (
@@ -198,11 +268,17 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Assign To</label>
+                <label className={`block text-sm font-medium mb-1 font-mono ${
+                  isDark ? 'text-red-400' : 'text-red-700'
+                }`}>Assign To</label>
                 <select
                   value={taskForm.assigned_to}
                   onChange={(e) => setTaskForm({ ...taskForm, assigned_to: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={`w-full px-3 py-2 rounded-lg border-2 font-mono ${
+                    isDark
+                      ? 'bg-black border-red-500/50 text-red-400 focus:border-red-500 focus:ring-red-500/50'
+                      : 'bg-white border-red-600/50 text-gray-900 focus:border-red-600 focus:ring-red-600/50'
+                  } focus:ring-2 focus:outline-none`}
                 >
                   <option value="">Unassigned</option>
                   {teamMembers.map(member => (
@@ -213,7 +289,11 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
             </div>
             <button
               type="submit"
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className={`w-full px-4 py-2 rounded-lg font-mono border-2 transition-all ${
+                isDark
+                  ? 'bg-red-600 text-white border-red-500 hover:bg-red-700 hover:shadow-[0_0_15px_rgba(220,38,38,0.5)]'
+                  : 'bg-red-600 text-white border-red-700 hover:bg-red-700'
+              }`}
             >
               {editingTask ? 'Update Task' : 'Add Task'}
             </button>
@@ -223,28 +303,46 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
 
       {/* Tasks List */}
       {filteredTasks.length === 0 ? (
-        <div className="bg-white rounded-lg shadow p-12 text-center">
-          <p className="text-gray-500 text-lg">No tasks found. {tasks.length === 0 ? 'Add your first task above!' : 'Try adjusting your filters.'}</p>
+        <div className={`rounded-lg border-2 p-12 text-center ${
+          isDark 
+            ? 'bg-black/50 border-red-500/50' 
+            : 'bg-white border-red-600/50'
+        }`}>
+          <p className={`font-mono ${
+            isDark ? 'text-red-400' : 'text-red-600'
+          }`}>
+            No tasks found. {tasks.length === 0 ? 'Add your first task above!' : 'Try adjusting your filters.'}
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
           {filteredTasks.map(task => (
-            <div key={task.id} className="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
+            <div key={task.id} className={`rounded-lg border-2 p-6 transition-all ${
+              isDark
+                ? 'bg-black/50 border-red-500/50 hover:bg-red-500/10'
+                : 'bg-white border-red-600/50 hover:bg-red-50'
+            }`}>
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">{task.title}</h3>
+                    <h3 className={`text-xl font-semibold font-mono ${
+                      isDark ? 'text-red-400' : 'text-red-600'
+                    }`}>{task.title}</h3>
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleEditClick(task)}
-                        className="text-blue-500 hover:text-blue-700 transition-colors"
+                        className={`font-mono transition-colors ${
+                          isDark ? 'text-red-400 hover:text-red-300' : 'text-red-600 hover:text-red-700'
+                        }`}
                         title="Edit task"
                       >
                         ✏️
                       </button>
                       <button
                         onClick={() => handleDeleteTask(task.id)}
-                        className="text-red-500 hover:text-red-700 transition-colors"
+                        className={`font-mono transition-colors ${
+                          isDark ? 'text-red-500 hover:text-red-400' : 'text-red-600 hover:text-red-700'
+                        }`}
                         title="Delete task"
                       >
                         🗑️
@@ -252,15 +350,17 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
                     </div>
                   </div>
                   {task.description && (
-                    <p className="text-gray-600 mb-4">{task.description}</p>
+                    <p className={`mb-4 font-mono ${
+                      isDark ? 'text-red-500/70' : 'text-red-700/70'
+                    }`}>{task.description}</p>
                   )}
-                  <div className="flex flex-wrap items-center gap-4 text-sm">
+                  <div className="flex flex-wrap items-center gap-4 text-sm font-mono">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-gray-700">Status:</span>
+                      <span className={isDark ? 'text-red-400' : 'text-red-700'}>Status:</span>
                       <select
                         value={task.status}
                         onChange={(e) => handleStatusChange(task.id, e.target.value)}
-                        className={`px-3 py-1 rounded border font-medium ${statusColors[task.status]}`}
+                        className={`px-3 py-1 rounded border-2 font-medium ${getStatusStyles(task.status)}`}
                       >
                         <option value="open">Open</option>
                         <option value="in_progress">In Progress</option>
@@ -270,25 +370,25 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
                     </div>
                     {task.screen_name && (
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Screen:</span>
-                        <span className="text-gray-600">{task.screen_name}</span>
+                        <span className={isDark ? 'text-red-400' : 'text-red-700'}>Screen:</span>
+                        <span className={isDark ? 'text-red-500/70' : 'text-red-700/70'}>{task.screen_name}</span>
                       </div>
                     )}
                     {task.assigned_to_name && (
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Assigned to:</span>
-                        <span className="text-gray-600">{task.assigned_to_name}</span>
+                        <span className={isDark ? 'text-red-400' : 'text-red-700'}>Assigned to:</span>
+                        <span className={isDark ? 'text-red-500/70' : 'text-red-700/70'}>{task.assigned_to_name}</span>
                       </div>
                     )}
                     {task.assigned_date && (
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Assigned:</span>
-                        <span className="text-gray-600">{new Date(task.assigned_date).toLocaleDateString()}</span>
+                        <span className={isDark ? 'text-red-400' : 'text-red-700'}>Assigned:</span>
+                        <span className={isDark ? 'text-red-500/70' : 'text-red-700/70'}>{new Date(task.assigned_date).toLocaleDateString()}</span>
                       </div>
                     )}
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-gray-700">Last Updated:</span>
-                      <span className="text-gray-600">{new Date(task.last_updated).toLocaleDateString()}</span>
+                      <span className={isDark ? 'text-red-400' : 'text-red-700'}>Last Updated:</span>
+                      <span className={isDark ? 'text-red-500/70' : 'text-red-700/70'}>{new Date(task.last_updated).toLocaleDateString()}</span>
                     </div>
                   </div>
                 </div>
@@ -300,4 +400,3 @@ export default function Tasks({ tasks, screens, teamMembers, onRefresh }) {
     </div>
   );
 }
-
